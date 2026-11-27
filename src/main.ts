@@ -23,6 +23,19 @@ async function bootstrap() {
 
   app.useStaticAssets(join(__dirname, '..', 'public'));
 
+  // Fallback sang MinIO cho các file /images/:folder/:fileName không nằm trên ổ đĩa local
+  const minioEndpoint = configService.get<string>('MINIO_ENDPOINT', 'localhost');
+  const minioPort = configService.get<string>('MINIO_PORT', '9000');
+  const minioUseSSL = configService.get<string>('MINIO_USE_SSL', 'false') === 'true';
+  const minioBucket = configService.get<string>('MINIO_BUCKET', 'images');
+  const minioProtocol = minioUseSSL ? 'https' : 'http';
+  app.use('/images/:folder/:fileName', (req: any, res: any) => {
+    const { folder, fileName } = req.params;
+    return res.redirect(
+      `${minioProtocol}://${minioEndpoint}:${minioPort}/${minioBucket}/${encodeURIComponent(folder)}/${encodeURIComponent(fileName)}`,
+    );
+  });
+
   app.use(cookieParser('my-secret'));
   //cấu hình cors
   app.enableCors({
