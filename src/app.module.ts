@@ -18,6 +18,7 @@ import { PermissionsModule } from './permissions/permissions.module';
 import { RolesModule } from './roles/roles.module';
 import { SubscribersModule } from './subscribers/subscribers.module';
 import { MailModule } from './mail/mail.module';
+import { ChatModule } from './chat/chat.module';
 import { ScheduleModule } from '@nestjs/schedule';
 import { BullModule } from '@nestjs/bull';
 @Module({
@@ -82,7 +83,9 @@ import { BullModule } from '@nestjs/bull';
     SubscribersModule,
 
 
-    MailModule
+    MailModule,
+
+    ChatModule
 
   ],
 
