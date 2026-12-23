@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import { COMPANY_IDS, INIT_COMPANIES, INIT_JOBS, generateCompanyLogos } from './sample-companies-jobs';
 
 export const INIT_PERMISSIONS = [
   {
@@ -288,6 +288,28 @@ export const USER_PERMISSIONS = [
   { apiPath: '/api/v1/users/:id', method: 'GET' },
 ];
 
+export const HR_PERMISSIONS = [
+  { apiPath: '/api/v1/files/upload', method: 'POST' },
+  { apiPath: '/api/v1/jobs', method: 'POST' },
+  { apiPath: '/api/v1/jobs', method: 'GET' },
+  { apiPath: '/api/v1/jobs/:id', method: 'GET' },
+  { apiPath: '/api/v1/jobs/:id', method: 'PATCH' },
+  { apiPath: '/api/v1/jobs/:id', method: 'DELETE' },
+  { apiPath: '/api/v1/resumes', method: 'GET' },
+  { apiPath: '/api/v1/resumes/:id', method: 'GET' },
+  { apiPath: '/api/v1/resumes/:id', method: 'PATCH' },
+  { apiPath: '/api/v1/resumes/:id', method: 'DELETE' },
+  { apiPath: '/api/v1/resumes/by-user', method: 'POST' },
+  { apiPath: '/api/v1/companies', method: 'GET' },
+  { apiPath: '/api/v1/companies/:id', method: 'GET' },
+  { apiPath: '/api/v1/auth/login', method: 'POST' },
+  { apiPath: '/api/v1/auth/register', method: 'POST' },
+  { apiPath: '/api/v1/auth/account', method: 'GET' },
+  { apiPath: '/api/v1/auth/refresh', method: 'GET' },
+  { apiPath: '/api/v1/auth/logout', method: 'POST' },
+  { apiPath: '/api/v1/users/:id', method: 'GET' },
+];
+
 export const INIT_ROLES = [
     {
         name: 'ADMIN',
@@ -295,10 +317,42 @@ export const INIT_ROLES = [
         isActive: true,
     },
     {
+        name: 'HR',
+        description: 'HR role (Recruiter)',
+        isActive: true,
+    },
+    {
         name: 'USER',
         description: 'User role',
         isActive: true,
     }
+];
+
+export const INIT_HR_USERS = [
+    {
+        name: 'HR FPT Software',
+        email: 'hr.fpt@gmail.com',
+        age: 28,
+        gender: 'FEMALE',
+        address: 'Hà Nội, Vietnam',
+        role: 'HR',
+        company: {
+            _id: COMPANY_IDS.fpt,
+            name: 'FPT Software',
+        },
+    },
+    {
+        name: 'HR VNG Corporation',
+        email: 'hr.vng@gmail.com',
+        age: 29,
+        gender: 'MALE',
+        address: 'TP.HCM, Vietnam',
+        role: 'HR',
+        company: {
+            _id: COMPANY_IDS.vng,
+            name: 'VNG Corporation',
+        },
+    },
 ];
 
 export const INIT_USERS = [
@@ -317,60 +371,11 @@ export const INIT_USERS = [
         gender: 'MALE',
         address: 'Vietnam',
         role: 'USER',
-    }
+    },
+    ...INIT_HR_USERS,
 ];
 
-export const INIT_COMPANIES = [
-    {
-        name: 'FPT Software',
-        address: 'FPT Tower, Pham Van Bach, Cau Giay, Hanoi',
-        description: 'The leading IT service provider in Vietnam.',
-        logo: 'fpt.png',
-    },
-    {
-        name: 'VNG Corporation',
-        address: 'Z06 Street 13, Tan Thuan Dong Ward, District 7, HCMC',
-        description: 'Leading technology and internet company in Vietnam.',
-        logo: 'vng.png',
-    }
-];
-
-export const INIT_JOBS = [
-    {
-        name: 'Frontend Developer (ReactJS)',
-        skills: ['React', 'TypeScript', 'Redux'],
-        location: 'HANOI',
-        salary: 1500,
-        quantity: 5,
-        level: 'MIDDLE',
-        description: 'Looking for a skilled React Developer to join our team.',
-        startDate: new Date(),
-        endDate: new Date(new Date().setMonth(new Date().getMonth() + 1)),
-        isActive: true,
-        company: {
-            _id: new mongoose.Types.ObjectId(),
-            name: 'FPT Software',
-            logo: 'fpt.png'
-        }
-    },
-    {
-        name: 'Backend Developer (NestJS)',
-        skills: ['NestJS', 'Node.js', 'MongoDB'],
-        location: 'HOCHIMINH',
-        salary: 2000,
-        quantity: 3,
-        level: 'SENIOR',
-        description: 'Join us to build scalable backend systems.',
-        startDate: new Date(),
-        endDate: new Date(new Date().setMonth(new Date().getMonth() + 1)),
-        isActive: true,
-        company: {
-            _id: new mongoose.Types.ObjectId(),
-            name: 'VNG Corporation',
-            logo: 'vng.png'
-        }
-    }
-];
+export { COMPANY_IDS, INIT_COMPANIES, INIT_JOBS, generateCompanyLogos };
 
 export const INIT_RESUMES = [
     {

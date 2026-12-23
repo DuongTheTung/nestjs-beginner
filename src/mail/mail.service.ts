@@ -24,7 +24,7 @@ export class MailService {
   ) { }
 
   // Gõ nhịp định kỳ mỗi giờ (hoặc '*/15 * * * *' mỗi 15 phút) để kiểm tra các subscriber đến hạn
-  @Cron(CronExpression.EVERY_HOUR)
+  @Cron(CronExpression.EVERY_10_MINUTES)
   async handleCron() {
     const now = new Date();
 

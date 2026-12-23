@@ -10,7 +10,7 @@ import { Job, JobDocument } from '../jobs/schemas/job.schema';
 import { Resume, ResumeDocument } from '../resumes/schemas/resume.schema';
 import { Subscriber, SubscriberDocument } from '../subscribers/schemas/subscriber.schema';
 import { UsersService } from '../users/users.service';
-import { INIT_PERMISSIONS, INIT_ROLES, INIT_USERS, INIT_COMPANIES, INIT_JOBS, INIT_RESUMES, INIT_SUBSCRIBERS, USER_PERMISSIONS } from './sample.data';
+import { INIT_PERMISSIONS, INIT_ROLES, INIT_USERS, INIT_HR_USERS, INIT_COMPANIES, INIT_JOBS, INIT_RESUMES, INIT_SUBSCRIBERS, USER_PERMISSIONS, HR_PERMISSIONS, generateCompanyLogos } from './sample.data';
 
 @Injectable()
 export class DatabasesService implements OnModuleInit {
@@ -64,6 +64,20 @@ export class DatabasesService implements OnModuleInit {
                 permissions: userPermissions,
             });
         }
+
+        const hrPermissions = await this.permissionModel.find({
+            $or: HR_PERMISSIONS,
+        }).select('_id');
+
+        const roleHr = INIT_ROLES.find((item) => item.name === 'HR');
+        if (roleHr) {
+            await this.roleModel.create({
+                name: roleHr.name,
+                description: roleHr.description,
+                isActive: roleHr.isActive,
+                permissions: hrPermissions,
+            });
+        }
       } else {
         // Cập nhật permissions cho role ADMIN nếu đang trống
         const roleAdminInDb = await this.roleModel.findOne({ name: 'ADMIN' });
@@ -89,21 +103,66 @@ export class DatabasesService implements OnModuleInit {
           );
           this.logger.log('>>> UPDATED PERMISSIONS FOR ROLE USER');
         }
+
+        // Đảm bảo role HR tồn tại và có permissions
+        const roleHrInDb = await this.roleModel.findOne({ name: 'HR' });
+        if (!roleHrInDb) {
+          const hrPermissions = await this.permissionModel.find({
+            $or: HR_PERMISSIONS,
+          }).select('_id');
+          const roleHr = INIT_ROLES.find((item) => item.name === 'HR');
+          if (roleHr) {
+            await this.roleModel.create({
+              name: roleHr.name,
+              description: roleHr.description,
+              isActive: roleHr.isActive,
+              permissions: hrPermissions,
+            });
+            this.logger.log('>>> CREATED ROLE HR');
+          }
+        } else if (!roleHrInDb.permissions || roleHrInDb.permissions.length === 0) {
+          const hrPermissions = await this.permissionModel.find({
+            $or: HR_PERMISSIONS,
+          }).select('_id');
+          await this.roleModel.updateOne(
+            { name: 'HR' },
+            { permissions: hrPermissions },
+          );
+          this.logger.log('>>> UPDATED PERMISSIONS FOR ROLE HR');
+        }
       }
 
       if (countUser === 0) {
         const adminRole = await this.roleModel.findOne({ name: 'ADMIN' });
         const userRole = await this.roleModel.findOne({ name: 'USER' });
+        const hrRole = await this.roleModel.findOne({ name: 'HR' });
         
         for (const user of INIT_USERS) {
             let roleId = userRole?._id;
             if (user.role === 'ADMIN') roleId = adminRole?._id;
+            if (user.role === 'HR') roleId = hrRole?._id;
 
             await this.userModel.create({
                 ...user,
                 password: this.userService.getHashPassword(this.configService.get<string>('INIT_PASSWORD') ?? "123456"),
                 role: roleId
             });
+        }
+      } else {
+        // Đảm bảo 2 tài khoản HR mẫu tồn tại
+        const hrRole = await this.roleModel.findOne({ name: 'HR' });
+        if (hrRole) {
+          for (const hrUser of INIT_HR_USERS) {
+            const exists = await this.userModel.findOne({ email: hrUser.email });
+            if (!exists) {
+              await this.userModel.create({
+                ...hrUser,
+                password: this.userService.getHashPassword(this.configService.get<string>('INIT_PASSWORD') ?? '123456'),
+                role: hrRole._id,
+              });
+              this.logger.log(`>>> CREATED SAMPLE HR USER: ${hrUser.email}`);
+            }
+          }
         }
       }
 
@@ -113,6 +172,7 @@ export class DatabasesService implements OnModuleInit {
       const countSubscriber = await this.subscriberModel.countDocuments({});
 
       if (countCompany === 0) {
+        generateCompanyLogos();
         await this.companyModel.insertMany(INIT_COMPANIES);
       }
       if (countJob === 0) {

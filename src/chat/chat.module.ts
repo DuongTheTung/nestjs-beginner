@@ -5,14 +5,19 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { ChatService } from './chat.service';
 import { ChatController } from './chat.controller';
 import { ChatGateway } from './chat.gateway';
+import { ChatbotService } from './chatbot.service';
 import { Conversation, ConversationSchema } from './schemas/conversation.schema';
 import { Message, MessageSchema } from './schemas/message.schema';
+import { Job, JobSchema } from '../jobs/schemas/job.schema';
+import { Company, CompanySchema } from '../companies/schemas/company.schema';
 
 @Module({
   imports: [
     MongooseModule.forFeature([
       { name: Conversation.name, schema: ConversationSchema },
       { name: Message.name, schema: MessageSchema },
+      { name: Job.name, schema: JobSchema },
+      { name: Company.name, schema: CompanySchema },
     ]),
     JwtModule.registerAsync({
       imports: [ConfigModule],
@@ -23,7 +28,7 @@ import { Message, MessageSchema } from './schemas/message.schema';
     }),
   ],
   controllers: [ChatController],
-  providers: [ChatService, ChatGateway],
-  exports: [ChatService],
+  providers: [ChatService, ChatbotService, ChatGateway],
+  exports: [ChatService, ChatbotService],
 })
 export class ChatModule {}

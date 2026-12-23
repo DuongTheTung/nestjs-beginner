@@ -7,12 +7,14 @@ import type { SoftDeleteModel } from 'soft-delete-plugin-mongoose';
 import type { IUser } from '../users/users.interface';
 import aqp from 'api-query-params';
 import mongoose from 'mongoose';
+import { SearchService } from '../search/search.service';
 
 @Injectable()
 export class JobsService {
   constructor(
     @InjectModel(Job.name)
     private jobModel: SoftDeleteModel<JobDocument>,
+    private readonly searchService: SearchService,
   ) {}
 
   async create(createJobDto: CreateJobDto, user: IUser) {
@@ -23,6 +25,8 @@ export class JobsService {
         email: user.email,
       },
     });
+
+    void this.searchService.enqueueJobIndex(String(newJob._id));
 
     return {
       _id: newJob._id,
@@ -68,7 +72,7 @@ export class JobsService {
   }
 
   async update(id: string, updateJobDto: UpdateJobDto, user: IUser) {
-    return await this.jobModel.updateOne(
+    const res = await this.jobModel.updateOne(
       { _id: id },
       {
         ...updateJobDto,
@@ -78,6 +82,8 @@ export class JobsService {
         },
       },
     );
+    void this.searchService.enqueueJobIndex(id);
+    return res;
   }
 
   async remove(id: string, user: IUser) {
@@ -90,8 +96,10 @@ export class JobsService {
         },
       },
     );
-    return this.jobModel.softDelete({
+    const res = await this.jobModel.softDelete({
       _id: id,
     });
+    void this.searchService.enqueueJobDelete(id);
+    return res;
   }
 }

@@ -8,23 +8,27 @@ import type { SoftDeleteModel } from 'soft-delete-plugin-mongoose';
 import { IsEmail } from 'class-validator';
 import mongoose from 'mongoose';
 import aqp from 'api-query-params';
+import { SearchService } from '../search/search.service';
 
 @Injectable()
 export class CompaniesService {
 
   constructor(
     @InjectModel(Company.name)
-    private companyModel: SoftDeleteModel<CompanyDocument>
+    private companyModel: SoftDeleteModel<CompanyDocument>,
+    private readonly searchService: SearchService,
   ) { }
 
-  create(createCompanyDto: CreateCompanyDto, user: IUser) {
-    return this.companyModel.create({
+  async create(createCompanyDto: CreateCompanyDto, user: IUser) {
+    const created = await this.companyModel.create({
       ...createCompanyDto,
       createdBy: {
         _id: user._id,
         email: user.email,
       }
     });
+    void this.searchService.enqueueCompanyIndex(String(created._id));
+    return created;
   }
 
   async findAll(currentPage: number, limit: number, qs: string) {
@@ -62,7 +66,7 @@ export class CompaniesService {
   }
 
   async update(id: string, updateCompanyDto: UpdateCompanyDto, user: IUser) {
-    return await this.companyModel.updateOne(
+    const res = await this.companyModel.updateOne(
       { _id: id },
       {
         ...updateCompanyDto,
@@ -71,7 +75,9 @@ export class CompaniesService {
           email: user.email,
         }
       }
-    )
+    );
+    void this.searchService.enqueueCompanyIndex(id);
+    return res;
   }
 
   async remove(id: string, user: IUser) {
@@ -89,8 +95,10 @@ export class CompaniesService {
       }
 
     )
-    return this.companyModel.softDelete({
+    const res = await this.companyModel.softDelete({
       _id: id
     });
+    void this.searchService.enqueueCompanyDelete(id);
+    return res;
   }
 }

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
+  <defs>
+    <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#009FE3"/>
+      <stop offset="100%" stop-color="#0054A6"/>
+    </linearGradient>
+  </defs>
+  <rect width="200" height="200" rx="36" fill="url(#g)"/>
+  <polygon points="100,18 172,58 172,142 100,182 28,142 28,58" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="5"/>
+  <text x="100" y="108" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-weight="800" font-size="54" fill="#FFFFFF" letter-spacing="1">CMC</text>
+  <text x="100" y="146" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-weight="600" font-size="17" fill="rgba(255,255,255,0.88)" letter-spacing="3">GLOBAL</text>
+</svg>
